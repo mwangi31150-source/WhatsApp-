@@ -1,0 +1,376 @@
+<resources>
+    <string name="app_name">WhatsApp Contact Collector</string>
+    <string name="app_subtitle">Local Offline Assistant</string>
+    <string name="app_logo_desc">WhatsApp Contact Collector logo</string>
+
+    <!-- Navigation & common actions -->
+    <string name="action_settings">Settings</string>
+    <string name="action_back">Back</string>
+    <string name="action_close">Close</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_open_settings">Open Settings</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_open_app">Open App</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="action_restore">Move to Active</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_done">Done</string>
+
+    <!-- Home screen -->
+    <string name="btn_start_assistant">START</string>
+    <string name="btn_start_subtitle">Start local WhatsApp assistant</string>
+    <string name="btn_pause_assistant">PAUSE</string>
+    <string name="btn_resume_assistant">RESUME</string>
+    <string name="btn_stop_assistant">STOP</string>
+    <string name="btn_stop_subtitle">Stop monitoring &amp; remove bubble</string>
+
+    <string name="status_label">Assistant Status</string>
+    <string name="status_running">Active</string>
+    <string name="status_waiting_whatsapp">Waiting for WhatsApp</string>
+    <string name="status_waiting_whatsapp_desc">Assistant is running. Open a selected WhatsApp app to show the floating bubble automatically.</string>
+    <string name="status_active_whatsapp">Active on %1$s</string>
+    <string name="status_running_desc">Floating bubble is visible on screen. Drag to move or tap for Start, Pause &amp; Stop controls.</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_paused_desc">Assistant is paused. Tap Resume in the bubble menu or here when ready.</string>
+    <string name="status_starting">Starting…</string>
+    <string name="status_starting_desc">Preparing the local overlay service…</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_stopped_desc">Ready to launch whenever you open WhatsApp or WhatsApp Business.</string>
+    <string name="status_permission_needed">Permission Needed</string>
+    <string name="status_permission_needed_desc">Grant “Display over other apps” so the movable bubble can appear above your screen.</string>
+    <string name="status_error">Unable to Start</string>
+
+    <!-- Quick WhatsApp navigation -->
+    <string name="targets_section_title">WhatsApp Apps</string>
+    <string name="target_whatsapp">WhatsApp</string>
+    <string name="target_whatsapp_business">WhatsApp Business</string>
+    <string name="target_installed">Installed</string>
+    <string name="target_not_installed">Not installed</string>
+    <string name="target_enabled">Monitored</string>
+    <string name="target_disabled">Disabled</string>
+    <string name="action_open_whatsapp">Open WhatsApp</string>
+    <string name="action_open_whatsapp_business">Open Business</string>
+    <string name="msg_whatsapp_not_installed">%1$s is not installed on this device.</string>
+
+    <!-- Permissions -->
+    <string name="permissions_section_title">Permissions</string>
+    <string name="perm_overlay_title">Display over other apps</string>
+    <string name="perm_overlay_desc">Lets the draggable assistant bubble and its quick menu float above your screen.</string>
+    <string name="perm_usage_title">Usage access</string>
+    <string name="perm_usage_desc">Detects when WhatsApp or WhatsApp Business is in the foreground so the bubble auto-hides in other apps.</string>
+    <string name="perm_notifications_title">Notifications</string>
+    <string name="perm_notifications_desc">Shows an ongoing status indicator with Pause/Resume and Stop buttons.</string>
+    <string name="perm_granted">Granted</string>
+    <string name="perm_required">Required</string>
+    <string name="perm_recommended">Recommended</string>
+    <string name="perm_optional">Optional</string>
+    <string name="perm_why_link">Why are these needed?</string>
+
+    <!-- Permission dialogs -->
+    <string name="perm_dialog_title">Overlay Permission Required</string>
+    <string name="perm_dialog_body">To show the movable floating assistant bubble above WhatsApp, Android requires the “Display over other apps” permission.</string>
+    <string name="perm_dialog_point_1">Only active when you tap START.</string>
+    <string name="perm_dialog_point_2">Auto-hides outside selected WhatsApp apps when Usage Access is granted.</string>
+    <string name="perm_dialog_point_3">Does not modify WhatsApp, use Accessibility, or connect to external servers.</string>
+    <string name="perm_dialog_cta">Open Permission Settings</string>
+
+    <string name="usage_dialog_title">Usage Access Explanation</string>
+    <string name="usage_dialog_body">Android’s supported Usage Access permission lets this app know which app is currently in the foreground without using Accessibility Services.</string>
+    <string name="usage_dialog_point_1">Checks only whether WhatsApp or WhatsApp Business is open.</string>
+    <string name="usage_dialog_point_2">Never reads screen contents, chats, contacts, or notifications.</string>
+    <string name="usage_dialog_point_3">All detection happens 100% locally on your device.</string>
+    <string name="usage_dialog_cta">Open Usage Access Settings</string>
+
+    <!-- Discovered Groups card & screen -->
+    <string name="groups_title">Discovered Groups</string>
+    <string name="groups_card_subtitle">Manage manually added and confirmed WhatsApp groups locally.</string>
+    <string name="groups_open_button">Open Groups</string>
+    <string name="groups_limitation_title">Official Android Limitation</string>
+    <string name="groups_limitation_body">Android and WhatsApp do not provide an official API to list all WhatsApp groups or participants automatically. Use the WhatsApp shortcuts below and add groups manually — no names or counts are ever fabricated.</string>
+    <string name="groups_add_button">Add Group</string>
+    <string name="groups_select_all">Select All</string>
+    <string name="groups_deselect_all">Deselect All</string>
+    <string name="groups_mark_processed">Mark Processed</string>
+    <string name="groups_section_active">Active Groups</string>
+    <string name="groups_section_processed">Previously Processed</string>
+    <string name="groups_empty_title">No groups added yet</string>
+    <string name="groups_empty_body">Open WhatsApp or WhatsApp Business to locate a group, then tap “Add Group” to record and select it locally.</string>
+    <string name="groups_processed_empty">No processed groups yet. Selected groups marked as processed appear separately here.</string>
+    <string name="groups_add_dialog_title">Add Group Manually</string>
+    <string name="groups_name_label">Group name</string>
+    <string name="groups_name_hint">Enter exact group title from WhatsApp</string>
+    <string name="groups_name_error">Please enter a group name.</string>
+    <string name="groups_notes_label">Optional note</string>
+    <string name="groups_notes_hint">e.g., team chat, event organizers</string>
+    <string name="groups_target_label">Target app</string>
+    <string name="groups_confirmed_checkbox">Confirmed visible in WhatsApp</string>
+    <string name="groups_save_and_open">Save &amp; Open App</string>
+    <string name="groups_selected_count">%1$d selected</string>
+    <string name="groups_delete_confirm_title">Remove group record?</string>
+    <string name="groups_delete_confirm_body">“%1$s” will be deleted from this device’s local database. WhatsApp is not affected.</string>
+    <string name="msg_group_added">Group saved locally.</string>
+    <string name="msg_groups_processed">%1$d group(s) moved to Previously Processed.</string>
+    <string name="msg_group_restored">Group moved back to Active Groups.</string>
+    <string name="msg_group_deleted">Group record removed.</string>
+
+    <!-- Contact Review (Stage 3) -->
+    <string name="contacts_title">Contact Review</string>
+    <string name="contacts_open_button">Open Contact Review</string>
+    <string name="contacts_add_manual">Manual</string>
+    <string name="contacts_import_csv">CSV File</string>
+    <string name="contacts_bulk_paste">Paste List</string>
+    <string name="contacts_pick_device">Pick Contact</string>
+    <string name="contacts_stat_imported">Imported</string>
+    <string name="contacts_stat_unique">Unique</string>
+    <string name="contacts_stat_duplicates">Duplicates</string>
+    <string name="contacts_stat_invalid">Invalid</string>
+    <string name="contacts_empty_title">No contacts imported yet</string>
+    <string name="contacts_empty_body">Import contacts you have permission to use via CSV, manual entry, bulk paste, or Android’s single-contact picker. Kenyan numbers (+254 / 07 / 01) are normalized automatically and duplicates are merged offline.</string>
+    <string name="contacts_delete_selected">Delete Selected</string>
+    <string name="contacts_delete_selected_title">Delete selected contacts?</string>
+    <string name="contacts_delete_selected_body">Remove %1$d selected contact record(s) from this device’s local database.</string>
+    <string name="contacts_history_title">Import History</string>
+    <string name="contacts_source_group_label">Source group (optional)</string>
+    <string name="contacts_source_group_hint">e.g., Field Team Updates</string>
+    <string name="contacts_add_dialog_title">Add Contact Manually</string>
+    <string name="contacts_edit_dialog_title">Edit &amp; Correct Contact</string>
+    <string name="contacts_bulk_dialog_title">Paste Contact List</string>
+    <string name="contacts_bulk_hint">One per line:\nJane Doe, 0712345678\n0112345678\nJohn, +254722111222</string>
+
+    <!-- Modules overview -->
+    <string name="modules_section_title">Assistant Modules</string>
+    <string name="module_scan_title">Scan Information</string>
+    <string name="module_scan_desc">Manual guidance only — no automatic message or participant scraping.</string>
+    <string name="module_groups_title">Discovered Groups</string>
+    <string name="module_groups_desc">Add, confirm, select, and persist WhatsApp groups offline.</string>
+    <string name="module_review_title">Contact Review</string>
+    <string name="module_review_desc">Import, normalize +254 numbers, approve contacts, save to phonebook, or export VCF offline.</string>
+    <string name="badge_placeholder">Info Only</string>
+    <string name="badge_ready">Ready</string>
+
+    <!-- Privacy card -->
+    <string name="privacy_card_title">Private &amp; 100% Offline</string>
+    <string name="privacy_card_body">No internet permission, no Accessibility Service, no cloud servers. Settings, groups, and imported contacts stay on this device, and this app never modifies WhatsApp or sends messages.</string>
+
+    <!-- Floating overlay notification -->
+    <string name="notif_channel_name">Floating Assistant Service</string>
+    <string name="notif_channel_desc">Keeps the user-started floating assistant active and provides Pause/Resume and Stop controls.</string>
+    <string name="notif_title">Assistant Active</string>
+    <string name="notif_title_paused">Assistant Paused</string>
+    <string name="notif_text_visible">Tap the bubble to open controls or manage status.</string>
+    <string name="notif_text_waiting">Waiting for a selected WhatsApp app to open…</string>
+    <string name="notif_text_active_app">Bubble active on %1$s.</string>
+    <string name="notif_text_paused">Paused. Tap Resume or Stop anytime.</string>
+    <string name="notif_text_minimal">Local assistant service running.</string>
+    <string name="notif_action_pause">Pause</string>
+    <string name="notif_action_resume">Resume</string>
+    <string name="notif_action_stop">Stop</string>
+
+    <!-- Floating overlay menu strings -->
+    <string name="overlay_bubble_desc">Floating assistant bubble. Drag to move, tap to open menu.</string>
+    <string name="overlay_menu_title">Contact Collector</string>
+    <string name="overlay_status_active">Active • Local Mode</string>
+    <string name="overlay_status_paused">Paused • Tap Resume</string>
+    <string name="overlay_scan_detail">No automatic screen reading, scraping, or private database access is performed.</string>
+    <string name="overlay_review_detail">Future stage placeholder. Contact review will stay local when added.</string>
+    <string name="overlay_groups_action">Discovered Groups</string>
+    <string name="overlay_start_resume_button">Start / Resume</string>
+    <string name="overlay_pause_button">Pause</string>
+    <string name="overlay_stop_button">Stop</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_whatsapp">WhatsApp Detection</string>
+    <string name="settings_only_in_whatsapp">Show only in WhatsApp</string>
+    <string name="settings_only_in_whatsapp_desc">Auto-show the bubble when a selected WhatsApp app is active and hide it in all other apps.</string>
+    <string name="settings_monitor_wa">Target: WhatsApp</string>
+    <string name="settings_monitor_wa_desc">Package: com.whatsapp</string>
+    <string name="settings_monitor_wab">Target: WhatsApp Business</string>
+    <string name="settings_monitor_wab_desc">Package: com.whatsapp.w4b</string>
+
+    <string name="settings_section_bubble">Floating Bubble</string>
+    <string name="settings_bubble_size">Bubble size</string>
+    <string name="settings_size_compact">Compact</string>
+    <string name="settings_size_standard">Standard</string>
+    <string name="settings_size_large">Large</string>
+    <string name="settings_bubble_opacity">Bubble opacity</string>
+    <string name="settings_snap_to_edge">Snap to screen edge</string>
+    <string name="settings_snap_to_edge_desc">Gently magnetize the bubble to the nearest left or right edge after dragging.</string>
+    <string name="settings_haptics">Haptic feedback</string>
+    <string name="settings_haptics_desc">Subtle vibration when tapping or snapping the floating bubble.</string>
+    <string name="settings_reset_position">Reset bubble position</string>
+    <string name="settings_reset_position_desc">Return the bubble to its default starting spot along the right edge.</string>
+    <string name="settings_reset_position_done">Bubble position reset to default.</string>
+
+    <string name="settings_section_behavior">Behavior</string>
+    <string name="settings_auto_start">Launch assistant on app open</string>
+    <string name="settings_auto_start_desc">Automatically start monitoring when opening this app if overlay permission is granted.</string>
+    <string name="settings_notif_details">Detailed notification text</string>
+    <string name="settings_notif_details_desc">Display foreground app status inside the active notification.</string>
+
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_title">Color theme</string>
+    <string name="settings_theme_light">Green &amp; White</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_dark">Dark</string>
+
+    <string name="settings_section_about">Privacy &amp; About</string>
+    <string name="settings_about_version">Version 1.0.0 • Offline Release</string>
+    <string name="settings_about_offline">Settings use Android DataStore; groups, contacts, and minimal export summaries use local Room SQLite. Zero network permissions, zero external servers, zero analytics.</string>
+    <string name="settings_about_disclaimer">Independent local utility. Not affiliated with, endorsed by, or connected to WhatsApp or Meta Platforms, Inc. Android does not offer an official API to enumerate WhatsApp groups or participants.</string>
+
+    <!-- Feedback / errors -->
+    <string name="msg_assistant_started">Assistant started.</string>
+    <string name="msg_assistant_paused">Assistant paused.</string>
+    <string name="msg_assistant_resumed">Assistant resumed.</string>
+    <string name="msg_assistant_stopped">Assistant stopped.</string>
+    <string name="msg_overlay_denied">Overlay permission is needed to display the floating bubble.</string>
+    <string name="msg_start_failed">Could not start the floating overlay service. Please check permissions and try again.</string>
+    <string name="msg_settings_open_failed">Unable to open system permission settings on this device.</string>
+
+    <!-- Stage 4: Contacts permission explanation -->
+    <string name="contacts_perm_dialog_title">Android Contacts Permission</string>
+    <string name="contacts_perm_dialog_body">Only when you choose to save approved contacts directly to your phonebook does this app request Contacts access.</string>
+    <string name="contacts_perm_dialog_point_1">Reads phone numbers locally only to skip duplicates so existing contacts are never overwritten.</string>
+    <string name="contacts_perm_dialog_point_2">Writes strictly the contacts you explicitly approved in Review.</string>
+    <string name="contacts_perm_dialog_point_3">100% offline — nothing is uploaded or shared without your action.</string>
+    <string name="contacts_perm_dialog_cta">Continue to Permission</string>
+
+    <!-- Stage 4: Approval, Saving, VCF Export & Sharing -->
+    <string name="contacts_approve_selected">Approve Selected</string>
+    <string name="contacts_approve_all_valid">Approve All Valid</string>
+    <string name="contacts_approved_badge">Approved</string>
+    <string name="contacts_not_approved_badge">Not Approved</string>
+    <string name="export_card_title">Save &amp; Export (Approved Only)</string>
+    <string name="export_card_subtitle">%1$d approved contact(s) ready • unapproved &amp; invalid excluded</string>
+    <string name="export_save_to_contacts_button">Save to Android Contacts (%1$d)</string>
+    <string name="export_vcf_button">Export VCF</string>
+    <string name="export_share_button">Share VCF</string>
+    <string name="export_share_vcf_button">Share VCF File</string>
+    <string name="export_in_progress">Preparing contacts locally…</string>
+    <string name="export_no_approved_hint">Approve at least one valid contact above before saving or exporting.</string>
+
+    <!-- Account picker dialog -->
+    <string name="account_picker_title">Choose Contacts Account</string>
+    <string name="account_picker_body">Save %1$d approved contact(s) to the selected account:</string>
+    <string name="account_picker_no_overwrite_note">Duplicate protection: matching phone numbers already in your phonebook are skipped and never overwritten.</string>
+    <string name="account_picker_confirm_cta">Save Contacts</string>
+
+    <!-- Export Success Screen -->
+    <string name="export_success_title">Export Summary</string>
+    <string name="export_success_empty">No recent export summary is available yet.</string>
+    <string name="export_stat_total_approved">Total Approved</string>
+    <string name="export_stat_saved">Saved / Exported</string>
+    <string name="export_stat_duplicates_skipped">Duplicates Skipped</string>
+    <string name="export_stat_invalid_excluded">Invalid Excluded</string>
+    <string name="export_destination_label">Destination</string>
+
+    <!-- Export History Screen -->
+    <string name="export_history_title">Export History</string>
+    <string name="export_history_subtitle">%1$d recorded operation(s)</string>
+    <string name="export_history_privacy_note">Privacy-minimal log: stores only dates, counts, and destination labels — no personal names or phone numbers.</string>
+    <string name="export_history_empty_title">No exports yet</string>
+    <string name="export_history_empty_body">Completed VCF exports, shares, and saves to Android Contacts will appear here.</string>
+    <string name="export_history_delete_title">Delete history entry?</string>
+    <string name="export_history_delete_body">Remove this summary record from local export history?</string>
+
+    <!-- Stage 5: Stability & Pagination -->
+    <string name="msg_overlay_revoked">Overlay permission was revoked. Assistant stopped safely.</string>
+    <string name="contacts_load_more">Load More Contacts (%1$d remaining)</string>
+    <string name="contacts_showing_count">Showing %1$d of %2$d contacts</string>
+
+    <!-- Stage 6: Export Confirmations -->
+    <string name="export_confirm_vcf_title">Confirm VCF Export</string>
+    <string name="export_confirm_vcf_body">Export %1$d approved valid contact(s) into a single combined UTF-8 vCard file (%2$s)? You will choose the destination using Android’s Storage Access Framework.</string>
+    <string name="export_confirm_cta">Choose Destination</string>
+    <string name="export_confirm_share_title">Confirm VCF Share</string>
+    <string name="export_confirm_share_body">Create a temporary VCF file for %1$d approved valid contact(s) in app-private cache and open Android’s share sheet? Nothing is shared automatically until you pick an app. You can delete this file afterward in Privacy Center.</string>
+
+    <!-- Stage 6: App Lock -->
+    <string name="app_lock_title">App Locked</string>
+    <string name="app_lock_subtitle">Enter your local PIN or use biometrics to access stored contacts.</string>
+    <string name="app_lock_unlock_btn">Unlock</string>
+    <string name="app_lock_backspace">Backspace</string>
+    <string name="app_lock_use_biometric">Use Biometric Unlock</string>
+    <string name="app_lock_lockout_msg">Too many incorrect attempts. Try again in %1$d second(s).</string>
+    <string name="app_lock_invalid_pin">Incorrect PIN (%1$d attempt(s) left before timeout).</string>
+
+    <!-- Stage 6: Privacy Center -->
+    <string name="privacy_center_title">Privacy &amp; Data</string>
+    <string name="privacy_center_subtitle">Encryption, app lock, permissions &amp; deletion</string>
+    <string name="privacy_storage_status_title">Local Encrypted Storage</string>
+    <string name="privacy_backup_disabled_note">Cloud backups and device transfers are disabled (allowBackup=false).</string>
+    <string name="privacy_section_app_lock">Application Lock</string>
+    <string name="privacy_pin_enable">Enable PIN Lock</string>
+    <string name="privacy_pin_enabled">Change PIN</string>
+    <string name="privacy_pin_enabled_desc">Salted PBKDF2 hash stored locally • retry timeout enabled</string>
+    <string name="privacy_pin_disabled_desc">Optional 4–8 digit PIN &amp; BiometricPrompt protection</string>
+    <string name="privacy_biometric_title">Biometric Unlock</string>
+    <string name="privacy_biometric_available">Fingerprint or face unlock is available on this device.</string>
+    <string name="privacy_biometric_none_enrolled">No biometrics enrolled in Android Settings.</string>
+    <string name="privacy_biometric_unavailable">Biometric hardware is unavailable on this device.</string>
+    <string name="privacy_lock_now">Lock Now</string>
+    <string name="privacy_disable_lock">Disable Lock</string>
+    <string name="privacy_pin_dialog_set_title">Set App PIN</string>
+    <string name="privacy_pin_dialog_change_title">Change App PIN</string>
+    <string name="privacy_pin_dialog_disable_title">Disable App Lock</string>
+    <string name="privacy_pin_current_label">Current PIN</string>
+    <string name="privacy_pin_new_label">New PIN (4–8 digits)</string>
+    <string name="privacy_pin_confirm_label">Confirm new PIN</string>
+    <string name="privacy_pin_storage_hint">Never stored in plaintext. Protected with salted PBKDF2 hashing and escalating retry lockouts.</string>
+
+    <string name="privacy_section_data_management">Data Management</string>
+    <string name="privacy_view_contacts">View Stored Contacts</string>
+    <string name="privacy_view_contacts_desc">%1$d contact record(s) stored in local Room database</string>
+    <string name="privacy_delete_selected">Delete Selected Contacts</string>
+    <string name="privacy_delete_selected_desc">%1$d currently selected contact(s)</string>
+    <string name="privacy_delete_all_contacts">Delete All Contacts</string>
+    <string name="privacy_delete_all_contacts_desc">Permanently erase %1$d contact(s) from this app</string>
+    <string name="privacy_clear_import_history">Clear Import History</string>
+    <string name="privacy_clear_import_history_desc">%1$d recent import summary record(s)</string>
+    <string name="privacy_clear_export_history">Clear Export History</string>
+    <string name="privacy_clear_export_history_desc">%1$d export log entry/entries</string>
+    <string name="privacy_delete_all_groups">Delete Saved Groups</string>
+    <string name="privacy_delete_all_groups_desc">Remove %1$d locally saved group record(s)</string>
+    <string name="privacy_confirm_delete_all_title">Delete ALL contacts?</string>
+    <string name="privacy_confirm_delete_all_body">This permanently removes all %1$d contact record(s) stored in this app’s local database. Your Android phonebook and WhatsApp are not modified.</string>
+    <string name="privacy_delete_all_cta">Erase All</string>
+    <string name="privacy_confirm_clear_imports_body">Clear all local import summary counts and dates?</string>
+    <string name="privacy_confirm_clear_exports_body">Clear all local export history entries?</string>
+    <string name="privacy_confirm_delete_groups_body">Remove all manually added and processed group records stored locally?</string>
+
+    <string name="privacy_section_export_files">Generated Temporary VCF Files</string>
+    <string name="privacy_no_export_files">No temporary VCF export files are stored in app-private cache.</string>
+    <string name="privacy_delete_all_export_files">Delete All Temporary VCF Files</string>
+    <string name="privacy_confirm_delete_files_body">Remove all generated temporary VCF files from app-private cache?</string>
+
+    <string name="privacy_section_permissions">Permission Review</string>
+    <string name="perm_not_granted">Not granted</string>
+    <string name="privacy_contacts_perm_status">Contacts (READ / WRITE)</string>
+    <string name="privacy_contacts_perm_granted_note">Granted — used only when you save approved contacts to your phonebook.</string>
+    <string name="privacy_contacts_perm_denied_note">Not granted — requested only if you tap Save to Android Contacts.</string>
+    <string name="privacy_unused_permissions_note">Not requested: INTERNET, Accessibility Service, SMS, Call Log, Microphone, Location, and broad storage permissions.</string>
+
+    <!-- Stage 6: In-App Privacy Policy -->
+    <string name="privacy_policy_title">Privacy Policy</string>
+    <string name="privacy_open_policy">Read Privacy Policy</string>
+    <string name="privacy_open_policy_desc">How data is stored, protected, exported, and deleted offline</string>
+    <string name="policy_summary_banner">No information is ever uploaded to any server. WhatsApp Contact Collector operates 100% locally on your device with zero internet permission.</string>
+    <string name="policy_what_title">What Information Is Stored</string>
+    <string name="policy_what_body">Only information you voluntarily enter, import, or confirm is stored: contact names, phone numbers (and normalized +254 format), optional notes, source-group labels, manually recorded WhatsApp group titles, assistant preferences, and privacy-minimal import/export counts and dates. WhatsApp credentials, chats, and authentication tokens are never collected or stored.</string>
+    <string name="policy_where_title">Where Information Is Stored</string>
+    <string name="policy_where_body">All records remain inside Android’s private internal app storage. Contacts, groups, and summaries live in a local Room database protected by SQLCipher AES-256 encryption when available, with the random 256-bit passphrase wrapped by the hardware-backed Android Keystore. Settings use local DataStore. Android cloud backups and device transfers are disabled (allowBackup=false).</string>
+    <string name="policy_permissions_title">Permissions Used</string>
+    <string name="policy_permissions_body">• Display over other apps: shows the user-started movable bubble.\n• Usage Access (optional): checks only whether WhatsApp or WhatsApp Business is in the foreground.\n• Notifications (optional): shows the visible running indicator with Pause/Stop controls.\n• Contacts READ/WRITE (on-demand): requested strictly when you choose Save to Android Contacts.\n• Biometrics (optional): enables optional BiometricPrompt app lock.\n\nNever requested: INTERNET, Accessibility Service, SMS, Call Log, Microphone, Location, or broad storage permissions.</string>
+    <string name="policy_exports_title">How Exports Work</string>
+    <string name="policy_exports_body">Every export requires explicit confirmation and includes only contacts you marked Approved. VCF exports use Android’s Storage Access Framework so you control the destination. Shareable VCF files are written temporarily inside app-private cache/exports/ and shared only through a scoped FileProvider content URI with temporary read-only permission. Raw storage paths are never exposed, files are never shared automatically, and temporary export files can be deleted anytime in Privacy Center.</string>
+    <string name="policy_deletion_title">How to Delete Your Information</string>
+    <string name="policy_deletion_body">You can remove individual contacts, delete selected contacts, erase all contacts, clear import history, clear export history, delete saved groups, and delete temporary VCF cache files at any time inside Privacy &amp; Data. Uninstalling the app also deletes all internal app data.</string>
+    <string name="policy_no_servers_title">No Server Uploads or Tracking</string>
+    <string name="policy_no_servers_body">This application requests no INTERNET permission, includes no analytics, crash reporting, or advertising SDKs, never connects to external servers, and never modifies WhatsApp files, databases, messages, or group memberships.</string>
+    <string name="policy_effective_footer">Offline Local Utility • Stage 6 Privacy Policy • Updated 2026-12-23</string>
+</resources>

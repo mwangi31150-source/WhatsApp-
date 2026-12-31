@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="emerald_primary">#0F8A4D</color>
+    <color name="emerald_icon_bg">#0A8D57</color>
+    <color name="surface_mint_white">#F6FAF7</color>
+    <color name="white">#FFFFFF</color>
+</resources>

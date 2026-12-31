@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.WhatsAppContactCollector" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/surface_mint_white</item>
+    </style>
+
+    <!-- Branded green-and-white splash screen (Android 12+ SplashScreen API + backward compat) -->
+    <style name="Theme.WhatsAppContactCollector.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/emerald_icon_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.WhatsAppContactCollector</item>
+    </style>
+</resources>

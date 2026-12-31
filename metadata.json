@@ -1,0 +1,6 @@
+{
+  "name": "WhatsApp Contact Collector",
+  "description": "Offline-only local Android floating assistant for WhatsApp contact review, Kenyan +254 normalization, duplicate merging, encrypted Room storage, PIN/biometric lock, Contacts saving, and VCF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

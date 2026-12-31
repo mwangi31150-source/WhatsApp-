@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Restrict FileProvider strictly to app-private cache/exports directory -->
+    <cache-path
+        name="vcf_exports"
+        path="exports/" />
+</paths>
