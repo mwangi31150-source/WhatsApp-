@@ -68,7 +68,10 @@ class MainActivity : FragmentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        pinSecurityManager = PinSecurityManager(this)
+        pinSecurityManager = PinSecurityManager(
+            context = this,
+            elapsedMillis = android.os.SystemClock::elapsedRealtime
+        )
         appLockStatus = pinSecurityManager.getStatus()
         isAppLocked = if (savedInstanceState != null) {
             savedInstanceState.getBoolean(STATE_IS_LOCKED, appLockStatus.isLockEnabled)

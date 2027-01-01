@@ -711,7 +711,14 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
 
     fun deleteAllContacts() {
         viewModelScope.launch {
-            val count = withContext(Dispatchers.IO) { contactRepository.deleteAllContacts() }
+            val app = getApplication<Application>()
+            val count = withContext(Dispatchers.IO) {
+                // Shared VCF files are copies of the contacts, so they are removed too.
+                VcfShareHelper.deleteAllGeneratedExportFiles(app)
+                contactRepository.deleteAllContacts()
+            }
+            val files = withContext(Dispatchers.IO) { VcfShareHelper.listGeneratedExportFiles(app) }
+            transientExportState.value = transientExportState.value.copy(generatedExportFiles = files)
             pageLimitFlow.value = ContactRepository.DEFAULT_PAGE_SIZE
             _messages.tryEmit("Deleted $count stored contact(s).")
         }

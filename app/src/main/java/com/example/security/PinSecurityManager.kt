@@ -39,7 +39,9 @@ sealed class PinVerificationResult {
 class PinSecurityManager(
     context: Context,
     private val clockMillis: () -> Long = { System.currentTimeMillis() },
-    prefsName: String = DEFAULT_PREFS_NAME
+    prefsName: String = DEFAULT_PREFS_NAME,
+    /** Time since boot, which the user cannot change. Production passes SystemClock.elapsedRealtime. */
+    private val elapsedMillis: () -> Long = clockMillis
 ) {
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(prefsName, Context.MODE_PRIVATE)
@@ -54,8 +56,27 @@ class PinSecurityManager(
             isLockEnabled = enabled,
             isBiometricEnabled = enabled && prefs.getBoolean(KEY_BIOMETRIC_ENABLED, false),
             failedAttempts = prefs.getInt(KEY_FAILED_ATTEMPTS, 0),
-            lockoutUntilEpochMs = prefs.getLong(KEY_LOCKOUT_UNTIL, 0L)
+            lockoutUntilEpochMs = currentLockoutUntil()
         )
+    }
+
+    /**
+     * Wall-clock end of the active lockout, derived from time since boot so that changing the
+     * phone's date or time cannot shorten it. A reboot restarts the full timeout.
+     */
+    private fun currentLockoutUntil(): Long {
+        val storedUntil = prefs.getLong(KEY_LOCKOUT_UNTIL, 0L)
+        val duration = prefs.getLong(KEY_LOCKOUT_DURATION, 0L)
+        if (duration <= 0L) return storedUntil
+
+        val elapsedNow = elapsedMillis()
+        var started = prefs.getLong(KEY_LOCKOUT_STARTED, 0L)
+        if (elapsedNow < started) {
+            started = elapsedNow
+            prefs.edit().putLong(KEY_LOCKOUT_STARTED, started).commit()
+        }
+        val remaining = duration - (elapsedNow - started)
+        return if (remaining > 0L) clockMillis() + remaining else 0L
     }
 
     /**
@@ -92,6 +113,7 @@ class PinSecurityManager(
             .putBoolean(KEY_BIOMETRIC_ENABLED, enableBiometric)
             .putInt(KEY_FAILED_ATTEMPTS, 0)
             .putLong(KEY_LOCKOUT_UNTIL, 0L)
+            .remove(KEY_LOCKOUT_DURATION)
             .commit()
 
         hash.fill(0)
@@ -149,6 +171,8 @@ class PinSecurityManager(
         prefs.edit()
             .putInt(KEY_FAILED_ATTEMPTS, newFailures)
             .putLong(KEY_LOCKOUT_UNTIL, lockoutUntil)
+            .putLong(KEY_LOCKOUT_DURATION, lockoutMs)
+            .putLong(KEY_LOCKOUT_STARTED, elapsedMillis())
             .commit()
 
         return if (lockoutMs > 0L) {
@@ -205,6 +229,7 @@ class PinSecurityManager(
         prefs.edit()
             .putInt(KEY_FAILED_ATTEMPTS, 0)
             .putLong(KEY_LOCKOUT_UNTIL, 0L)
+            .remove(KEY_LOCKOUT_DURATION)
             .commit()
     }
 
@@ -218,6 +243,7 @@ class PinSecurityManager(
             .putBoolean(KEY_BIOMETRIC_ENABLED, false)
             .putInt(KEY_FAILED_ATTEMPTS, 0)
             .putLong(KEY_LOCKOUT_UNTIL, 0L)
+            .remove(KEY_LOCKOUT_DURATION)
             .commit()
     }
 
@@ -270,6 +296,8 @@ class PinSecurityManager(
         private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
         private const val KEY_FAILED_ATTEMPTS = "failed_attempts"
         private const val KEY_LOCKOUT_UNTIL = "lockout_until_epoch_ms"
+        private const val KEY_LOCKOUT_DURATION = "lockout_duration_ms"
+        private const val KEY_LOCKOUT_STARTED = "lockout_started_elapsed_ms"
 
         /**
          * Escalating timeout durations protecting against automated PIN guessing.

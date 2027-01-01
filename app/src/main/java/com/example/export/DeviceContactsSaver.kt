@@ -83,17 +83,19 @@ object DeviceContactsSaver {
     /**
      * Queries existing device phonebook numbers and returns a set of normalized E.164 keys
      * (plus stripped raw digit strings for non-Kenyan or unusual formats).
+     * Returns null when the phonebook cannot be read, so callers never mistake that for empty.
      */
-    fun loadExistingPhoneKeys(contentResolver: ContentResolver): Set<String> {
+    fun loadExistingPhoneKeys(contentResolver: ContentResolver): Set<String>? {
         val existing = HashSet<String>()
-        runCatching {
-            contentResolver.query(
+        val read = runCatching {
+            val cursor = contentResolver.query(
                 ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
                 arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
                 null,
                 null,
                 null
-            )?.use { cursor ->
+            ) ?: return null
+            cursor.use {
                 val numCol = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
                 while (cursor.moveToNext()) {
                     val raw = if (numCol >= 0) cursor.getString(numCol) else null
@@ -108,7 +110,7 @@ object DeviceContactsSaver {
                 }
             }
         }
-        return existing
+        return if (read.isSuccess) existing else null
     }
 
     fun saveApprovedContacts(
@@ -150,6 +152,15 @@ object DeviceContactsSaver {
         }
 
         val existingPhoneKeys = loadExistingPhoneKeys(contentResolver)
+            ?: return DeviceSaveOutcome(
+                totalApprovedInput = plan.totalApprovedInput,
+                savedCount = 0,
+                skippedDuplicates = plan.skippedDuplicates,
+                invalidExcluded = plan.invalidExcluded,
+                accountLabel = account.displayLabel,
+                interrupted = true,
+                errorMessage = "Could not read your existing contacts, so nothing was saved."
+            )
         val toInsert = ArrayList<ContactEntity>()
         var skippedDuplicates = plan.skippedDuplicates
 

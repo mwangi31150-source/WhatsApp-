@@ -46,6 +46,41 @@ class CsvAndDuplicateMergeTest {
     }
 
     @Test
+    fun `parses Google Contacts exports`() {
+        val old = CsvContactParser.parseCsv(
+            "Name,Given Name,Phone 1 - Type,Phone 1 - Value\nJane Doe,Jane,Mobile,0712345678"
+        )
+        assertEquals("Jane Doe", old[0].name)
+        assertEquals("0712345678", old[0].rawPhone)
+
+        val current = CsvContactParser.parseCsv(
+            "First Name,Last Name,Labels,Phone 1 - Value,Phone 2 - Value\n" +
+                "Jane,Doe,* myContacts ::: Friends,0712345678 ::: 0722345678,0112345678"
+        )
+        assertEquals(3, current.size)
+        assertEquals("Jane Doe", current[0].name)
+        assertEquals("Friends", current[0].sourceGroup)
+    }
+
+    @Test
+    fun `parses mixed pasted lines`() {
+        val rows = CsvContactParser.parseBulkText("0712345678\nJane, 0722345678\n0733345678;Ali")
+        assertEquals("Jane", rows[1].name)
+        assertEquals("0722345678", rows[1].rawPhone)
+        assertEquals("Ali", rows[2].name)
+    }
+
+    @Test
+    fun `keeps quoted line breaks and survives a stray quote`() {
+        val multi = CsvContactParser.parseCsv("name,phone,notes\nJane,0712345678,\"one\ntwo\"")
+        assertEquals(1, multi.size)
+        assertEquals("one\ntwo", multi[0].notes)
+
+        val stray = CsvContactParser.parseCsv("name,phone\n\"Jane,0712345678\nAli,0722345678")
+        assertEquals("0722345678", stray.last().rawPhone)
+    }
+
+    @Test
     fun `detects duplicates across multiple source groups and preserves group associations`() {
         val existing = listOf(
             ContactEntity(

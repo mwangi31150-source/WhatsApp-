@@ -20,11 +20,21 @@ data class RawImportedContact(
 object CsvContactParser {
 
     private val nameHeaders = setOf("name", "fullname", "full name", "contact", "contact name", "person")
+    private val namePartHeaders = listOf("first name", "middle name", "last name")
     private val phoneHeaders = setOf(
         "phone", "phone number", "phonenumber", "number", "mobile", "tel", "telephone", "whatsapp"
     )
-    private val groupHeaders = setOf("group", "group name", "source", "source group", "label")
+    private val googlePhoneHeader = Regex("^phone \\d+ - value$")
+    private val groupHeaders = setOf(
+        "group", "group name", "source", "source group", "label", "labels", "group membership"
+    )
     private val notesHeaders = setOf("note", "notes", "comment", "comments")
+
+    /** Google Contacts joins several values in one cell with this separator. */
+    private const val GOOGLE_MULTI_VALUE = ":::"
+
+    /** Longest quoted field, in lines, before a quote is treated as a stray character. */
+    private const val MAX_RECORD_LINES = 50
 
     fun parseCsv(content: String): List<RawImportedContact> {
         if (content.isBlank()) return emptyList()
@@ -32,98 +42,149 @@ object CsvContactParser {
     }
 
     /**
-     * Streams a CSV file line-by-line without allocating a full-file raw String or line array.
+     * Streams a CSV file record-by-record without allocating a full-file raw String or line array.
+     * A quoted field may span several lines.
      */
     fun parseCsvReader(reader: BufferedReader): List<RawImportedContact> {
-        var firstNonEmptyLine: String? = null
-        while (true) {
-            val rawLine = reader.readLine() ?: break
-            val cleaned = rawLine.removePrefix("\uFEFF").trim()
-            if (cleaned.isNotEmpty()) {
-                firstNonEmptyLine = cleaned
-                break
+        val pending = ArrayDeque<String>()
+        fun nextLine(): String? = pending.removeFirstOrNull() ?: reader.readLine()
+
+        var delimiter = ','
+
+        fun nextRecord(): String? {
+            var first: String
+            do {
+                first = nextLine()?.removePrefix("\uFEFF") ?: return null
+            } while (first.isBlank())
+
+            if (!endsInsideQuotes(first, delimiter)) return first
+
+            val extra = ArrayList<String>()
+            val record = StringBuilder(first)
+            while (extra.size < MAX_RECORD_LINES) {
+                val line = nextLine() ?: break
+                extra.add(line)
+                record.append('\n').append(line)
+                if (!endsInsideQuotes(record, delimiter)) return record.toString()
             }
+            // The quote never closed: keep the first line alone and re-read the rest normally.
+            for (i in extra.indices.reversed()) pending.addFirst(extra[i])
+            return first
         }
-        val headerOrFirst = firstNonEmptyLine ?: return emptyList()
 
-        val delimiter = detectDelimiter(headerOrFirst)
-        val firstRow = splitCsvLine(headerOrFirst, delimiter).map { it.trim() }
-        val lowerHeaders = firstRow.map { it.lowercase() }
+        var firstLine: String
+        do {
+            firstLine = nextLine()?.removePrefix("\uFEFF") ?: return emptyList()
+        } while (firstLine.isBlank())
+        delimiter = detectDelimiter(firstLine)
+        pending.addFirst(firstLine)
 
-        val hasHeaderRow = lowerHeaders.any { it in phoneHeaders || it in nameHeaders || it in groupHeaders }
-        val nameIdx: Int
-        val phoneIdx: Int
-        val groupIdx: Int
-        val notesIdx: Int
+        val headerOrFirst = nextRecord() ?: return emptyList()
+        val lowerHeaders = splitCsvLine(headerOrFirst, delimiter).map { it.trim().lowercase() }
 
-        if (hasHeaderRow) {
-            nameIdx = lowerHeaders.indexOfFirst { it in nameHeaders }
-            phoneIdx = lowerHeaders.indexOfFirst { it in phoneHeaders }
-            groupIdx = lowerHeaders.indexOfFirst { it in groupHeaders }
-            notesIdx = lowerHeaders.indexOfFirst { it in notesHeaders }
-        } else {
-            // Heuristic headerless row: support "phone", "name,phone", "phone,name", or "name,phone,group"
-            val firstLooksPhone = firstRow.size == 1 ||
-                (firstRow.isNotEmpty() && KenyanPhoneNormalizer.normalize(firstRow[0]).isValid)
-            if (firstRow.size == 1) {
-                nameIdx = -1
-                phoneIdx = 0
-                groupIdx = -1
-                notesIdx = -1
-            } else if (firstLooksPhone) {
-                phoneIdx = 0
-                nameIdx = 1
-                groupIdx = if (firstRow.size >= 3) 2 else -1
-                notesIdx = if (firstRow.size >= 4) 3 else -1
-            } else {
-                nameIdx = 0
-                phoneIdx = 1
-                groupIdx = if (firstRow.size >= 3) 2 else -1
-                notesIdx = if (firstRow.size >= 4) 3 else -1
-            }
+        val hasHeaderRow = lowerHeaders.any {
+            it in phoneHeaders || it in nameHeaders || it in groupHeaders ||
+                it in namePartHeaders || googlePhoneHeader.matches(it)
         }
 
         val results = ArrayList<RawImportedContact>()
-        val fallbackPhoneIdx = if (firstRow.size > 1 && nameIdx == 0) 1 else 0
-
-        fun processLine(line: String) {
-            val cols = splitCsvLine(line, delimiter)
-            if (phoneIdx == -1) {
-                val phone = cols.getOrNull(fallbackPhoneIdx)?.trim().orEmpty()
-                val name = if (nameIdx >= 0) cols.getOrNull(nameIdx)?.trim().orEmpty() else ""
-                if (phone.isNotEmpty() || name.isNotEmpty()) {
-                    results.add(RawImportedContact(name = name, rawPhone = phone))
-                }
-            } else {
-                val rawPhone = cols.getOrNull(phoneIdx)?.trim().orEmpty()
-                val name = if (nameIdx >= 0) cols.getOrNull(nameIdx)?.trim().orEmpty() else ""
-                val group = if (groupIdx >= 0) cols.getOrNull(groupIdx)?.trim().orEmpty() else ""
-                val notes = if (notesIdx >= 0) cols.getOrNull(notesIdx)?.trim().orEmpty() else ""
-                if (rawPhone.isNotEmpty() || name.isNotEmpty()) {
-                    results.add(
-                        RawImportedContact(
-                            name = name,
-                            rawPhone = rawPhone,
-                            sourceGroup = group,
-                            notes = notes
-                        )
-                    )
-                }
-            }
-        }
 
         if (!hasHeaderRow) {
-            processLine(headerOrFirst)
+            var record: String? = headerOrFirst
+            while (record != null) {
+                parseHeaderlessRecord(record, delimiter)?.let(results::add)
+                // Pasted lists can mix layouts, so the delimiter is chosen for each line.
+                record = nextLine()
+                while (record != null && record.isBlank()) record = nextLine()
+                if (record != null) delimiter = detectDelimiter(record)
+            }
+            return results
+        }
+
+        val nameIdx = lowerHeaders.indexOfFirst { it in nameHeaders }
+        val namePartIdx = namePartHeaders.map { lowerHeaders.indexOf(it) }.filter { it >= 0 }
+        val googlePhoneIdx = lowerHeaders.indices.filter { googlePhoneHeader.matches(lowerHeaders[it]) }
+        val phoneIdx = lowerHeaders.indexOfFirst { it in phoneHeaders }
+        val groupIdx = lowerHeaders.indexOfFirst { it in groupHeaders }
+        val notesIdx = lowerHeaders.indexOfFirst { it in notesHeaders }
+        val fallbackPhoneIdx = if (lowerHeaders.size > 1 && nameIdx == 0) 1 else 0
+        val phoneColumns = when {
+            googlePhoneIdx.isNotEmpty() -> googlePhoneIdx
+            phoneIdx >= 0 -> listOf(phoneIdx)
+            else -> listOf(fallbackPhoneIdx)
         }
 
         while (true) {
-            val rawLine = reader.readLine() ?: break
-            val trimmed = rawLine.trim()
-            if (trimmed.isNotEmpty()) {
-                processLine(trimmed)
+            val record = nextRecord() ?: break
+            val cols = splitCsvLine(record, delimiter)
+            fun cell(i: Int) = cols.getOrNull(i)?.trim().orEmpty()
+
+            val name = cell(nameIdx).ifEmpty {
+                namePartIdx.map(::cell).filter { it.isNotEmpty() }.joinToString(" ")
+            }
+            val group = cleanGroups(cell(groupIdx))
+            val notes = cell(notesIdx)
+            val phones = phoneColumns
+                .flatMap { cell(it).split(GOOGLE_MULTI_VALUE) }
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .distinct()
+
+            if (phones.isEmpty() && name.isEmpty()) continue
+            for (phone in phones.ifEmpty { listOf("") }) {
+                results.add(RawImportedContact(name = name, rawPhone = phone, sourceGroup = group, notes = notes))
             }
         }
         return results
+    }
+
+    /** "phone", "name,phone", "phone,name" or "name,phone,group,notes", decided per line. */
+    private fun parseHeaderlessRecord(record: String, delimiter: Char): RawImportedContact? {
+        val cols = splitCsvLine(record, delimiter).map { it.trim() }
+        if (cols.all { it.isEmpty() }) return null
+        if (cols.size == 1) return RawImportedContact(name = "", rawPhone = cols[0])
+
+        fun isValid(s: String) = KenyanPhoneNormalizer.normalize(s).isValid
+        val phoneFirst = when {
+            isValid(cols[0]) -> true
+            isValid(cols[1]) -> false
+            else -> cols[0].count { it.isDigit() } > cols[1].count { it.isDigit() }
+        }
+        return RawImportedContact(
+            name = cols[if (phoneFirst) 1 else 0],
+            rawPhone = cols[if (phoneFirst) 0 else 1],
+            sourceGroup = cols.getOrElse(2) { "" },
+            notes = cols.getOrElse(3) { "" }
+        )
+    }
+
+    /** Turns Google's "* myContacts ::: Friends" into the app's group encoding. */
+    private fun cleanGroups(raw: String): String {
+        if (GOOGLE_MULTI_VALUE !in raw && !raw.startsWith("* ")) return raw
+        return raw.split(GOOGLE_MULTI_VALUE)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("* ") }
+            .joinToString(ContactImportProcessor.GROUP_DELIMITER)
+    }
+
+    /** True when [text] stops inside a field that was opened with a quote. */
+    private fun endsInsideQuotes(text: CharSequence, delimiter: Char): Boolean {
+        var inQuotes = false
+        var atFieldStart = true
+        var i = 0
+        while (i < text.length) {
+            val ch = text[i]
+            if (inQuotes) {
+                if (ch == '"') {
+                    if (i + 1 < text.length && text[i + 1] == '"') i++ else inQuotes = false
+                }
+            } else if (ch == '"' && atFieldStart) {
+                inQuotes = true
+            }
+            atFieldStart = !inQuotes && (ch == delimiter || (atFieldStart && ch == ' '))
+            i++
+        }
+        return inQuotes
     }
 
     /**
