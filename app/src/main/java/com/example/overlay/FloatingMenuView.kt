@@ -39,7 +39,8 @@ class FloatingMenuView(
     private val onOpenContacts: () -> Unit,
     private val onStartResume: () -> Unit,
     private val onPause: () -> Unit,
-    private val onStopAssistant: () -> Unit
+    private val onStopAssistant: () -> Unit,
+    private val onAddOpenGroup: () -> Unit = {}
 ) : FrameLayout(context) {
 
     private val density = resources.displayMetrics.density
@@ -120,6 +121,15 @@ class FloatingMenuView(
         // 2. Start/Resume, Pause & Stop Controls Row
         scrollBody.addView(buildControlRow())
         scrollBody.addView(spacer(12))
+
+        scrollBody.addView(
+            buildReadyActionItem(
+                iconRes = android.R.drawable.ic_menu_add,
+                title = context.getString(R.string.overlay_add_group_action),
+                onClick = onAddOpenGroup
+            )
+        )
+        scrollBody.addView(spacer(8))
 
         // 3. Discovered Groups direct link
         scrollBody.addView(

@@ -69,6 +69,20 @@
                 android:value="Displays a user-initiated movable floating assistant bubble overlay while selected WhatsApp apps are active." />
         </service>
 
+        <!-- Optional: reads the open chat's title when the user taps "Add this group" -->
+        <service
+            android:name=".overlay.GroupNameReaderService"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/group_name_reader" />
+        </service>
+
         <!-- Scoped FileProvider strictly for sharing user-generated VCF files via content URIs -->
         <provider
             android:name="androidx.core.content.FileProvider"

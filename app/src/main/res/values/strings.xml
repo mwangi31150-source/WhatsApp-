@@ -373,4 +373,6 @@
     <string name="policy_no_servers_title">No Server Uploads or Tracking</string>
     <string name="policy_no_servers_body">This application requests no INTERNET permission, includes no analytics, crash reporting, or advertising SDKs, never connects to external servers, and never modifies WhatsApp files, databases, messages, or group memberships.</string>
     <string name="policy_effective_footer">Offline Local Utility • Stage 6 Privacy Policy • Updated 2026-12-23</string>
+    <string name="group_reader_description">When you tap \'Add this group\' on the floating bubble, reads the name of the chat open in WhatsApp. It does not read messages or member lists.</string>
+    <string name="overlay_add_group_action">Add this group</string>
 </resources>

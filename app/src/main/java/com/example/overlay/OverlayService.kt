@@ -478,6 +478,10 @@ class OverlayService : Service() {
                 hideFloatingMenu()
                 openMainApp(route = null)
             },
+            onAddOpenGroup = {
+                hideFloatingMenu()
+                addOpenGroup()
+            },
             onOpenGroups = {
                 hideFloatingMenu()
                 openMainApp(route = MainActivity.ROUTE_GROUPS)
@@ -545,11 +549,38 @@ class OverlayService : Service() {
         stopSelf()
     }
 
-    private fun openMainApp(route: String?) {
+    private fun addOpenGroup() {
+        val reader = GroupNameReaderService.instance
+        if (reader == null) {
+            toast("Switch on WhatsApp Contact Collector under Accessibility, then try again.")
+            runCatching {
+                startActivity(
+                    Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
+            return
+        }
+        val name = reader.readOpenChatName()
+        when {
+            name == null -> toast("Open a group chat first, then tap Add this group.")
+            name.startsWith("+") -> toast("That looks like one person, not a group.")
+            else -> openMainApp(MainActivity.ROUTE_GROUPS, name)
+        }
+    }
+
+    private fun toast(message: String) {
+        android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
+    }
+
+    private fun openMainApp(route: String?, groupName: String? = null) {
         val openIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
             if (route != null) {
                 putExtra(MainActivity.EXTRA_OPEN_ROUTE, route)
+            }
+            if (groupName != null) {
+                putExtra(MainActivity.EXTRA_GROUP_NAME, groupName)
             }
         }
         runCatching { startActivity(openIntent) }

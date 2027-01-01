@@ -259,6 +259,31 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    private val _pendingGroupName = MutableStateFlow<String?>(null)
+    /** A group name read from WhatsApp, waiting for the user to approve it. */
+    val pendingGroupName: StateFlow<String?> = _pendingGroupName
+
+    fun proposeGroup(name: String) {
+        _pendingGroupName.value = name.replace("|", " ").trim().take(100).ifEmpty { null }
+    }
+
+    fun dismissPendingGroup() {
+        _pendingGroupName.value = null
+    }
+
+    fun confirmPendingGroup() {
+        val name = _pendingGroupName.value ?: return
+        _pendingGroupName.value = null
+        viewModelScope.launch {
+            if (groupRepository.hasGroup(name)) {
+                _messages.tryEmit("$name is already in My Groups.")
+            } else {
+                groupRepository.addGroup(name, WhatsAppTarget.WHATSAPP)
+                _messages.tryEmit("Added $name.")
+            }
+        }
+    }
+
     fun setFilter(filter: ContactFilter) {
         if (filterFlow.value != filter) {
             filterFlow.value = filter

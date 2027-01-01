@@ -1,5 +1,8 @@
 package com.example
 
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.AlertDialog
 import android.Manifest
 import com.example.ui.groups.ChatImportDialog
 import android.content.Intent
@@ -86,6 +89,7 @@ class MainActivity : FragmentActivity() {
             (intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
         ) {
             handleSharedChat(intent)
+            handleProposedGroup(intent)
         }
 
         setContent {
@@ -300,6 +304,20 @@ class MainActivity : FragmentActivity() {
                                 navController.navigate(ROUTE_CONTACTS) { launchSingleTop = true }
                             },
                             onDismiss = contactsViewModel::dismissChatImport
+                        )
+                    }
+                    val pendingGroupName by contactsViewModel.pendingGroupName.collectAsStateWithLifecycle()
+                    pendingGroupName?.let { name ->
+                        AlertDialog(
+                            onDismissRequest = contactsViewModel::dismissPendingGroup,
+                            title = { Text("Add this group?") },
+                            text = { Text(name) },
+                            confirmButton = {
+                                TextButton(onClick = contactsViewModel::confirmPendingGroup) { Text("Add") }
+                            },
+                            dismissButton = {
+                                TextButton(onClick = contactsViewModel::dismissPendingGroup) { Text("Cancel") }
+                            }
                         )
                     }
                     Scaffold(
@@ -611,6 +629,10 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    private fun handleProposedGroup(intent: Intent?) {
+        intent?.getStringExtra(EXTRA_GROUP_NAME)?.let(contactsViewModel::proposeGroup)
+    }
+
     /** Picks up a chat export sent to this app from WhatsApp's share sheet. */
     private fun handleSharedChat(intent: Intent?) {
         @Suppress("DEPRECATION")
@@ -640,6 +662,7 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         handleSharedChat(intent)
+        handleProposedGroup(intent)
         intent.getStringExtra(EXTRA_OPEN_ROUTE)?.let {
             pendingDeepLinkRoute = it
         }
@@ -669,6 +692,7 @@ class MainActivity : FragmentActivity() {
         const val ROUTE_PRIVACY = "privacy_center"
         const val ROUTE_PRIVACY_POLICY = "privacy_policy"
         const val EXTRA_OPEN_ROUTE = "com.example.extra.OPEN_ROUTE"
+        const val EXTRA_GROUP_NAME = "com.example.extra.GROUP_NAME"
         private const val STATE_IS_LOCKED = "state_is_locked"
     }
 }
