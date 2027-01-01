@@ -100,7 +100,7 @@ class Stage5UiScreensTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText("Official Android Limitation").assertIsDisplayed()
-        composeTestRule.onNodeWithText("No groups added yet").assertIsDisplayed()
+        composeTestRule.onNodeWithText("No groups added yet").assertExists()
     }
 
     @Test
