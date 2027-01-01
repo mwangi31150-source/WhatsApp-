@@ -1,6 +1,7 @@
 package com.example
 
 import android.Manifest
+import com.example.ui.groups.ChatImportDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -80,6 +81,12 @@ class MainActivity : FragmentActivity() {
         }
         applyWindowSecurityFlag()
         pendingDeepLinkRoute = intent?.getStringExtra(EXTRA_OPEN_ROUTE)
+        // Not again after rotation or when reopened from Recents.
+        if (savedInstanceState == null &&
+            (intent?.flags ?: 0) and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
+        ) {
+            handleSharedChat(intent)
+        }
 
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -284,6 +291,17 @@ class MainActivity : FragmentActivity() {
                         onClearError = { lockErrorMessage = null }
                     )
                 } else {
+                    val chatImport by contactsViewModel.chatImport.collectAsStateWithLifecycle()
+                    chatImport?.let { preview ->
+                        ChatImportDialog(
+                            preview = preview,
+                            onConfirm = {
+                                contactsViewModel.confirmChatImport()
+                                navController.navigate(ROUTE_CONTACTS) { launchSingleTop = true }
+                            },
+                            onDismiss = contactsViewModel::dismissChatImport
+                        )
+                    }
                     Scaffold(
                         modifier = Modifier.fillMaxSize(),
                         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
@@ -330,7 +348,11 @@ class MainActivity : FragmentActivity() {
                             }
 
                             composable(ROUTE_GROUPS) {
+                                val chatPicker = rememberLauncherForActivityResult(
+                                    contract = ActivityResultContracts.OpenDocument()
+                                ) { uri -> uri?.let(contactsViewModel::previewChatExport) }
                                 DiscoveredGroupsScreen(
+                                    onImportChat = { chatPicker.launch(arrayOf("text/plain")) },
                                     state = state,
                                     onBackClick = { navController.popBackStack() },
                                     onAddGroup = viewModel::addGroup,
@@ -589,6 +611,18 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /** Picks up a chat export sent to this app from WhatsApp's share sheet. */
+    private fun handleSharedChat(intent: Intent?) {
+        @Suppress("DEPRECATION")
+        val uris: List<android.net.Uri> = when (intent?.action) {
+            Intent.ACTION_SEND -> listOfNotNull(intent.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM))
+            Intent.ACTION_SEND_MULTIPLE ->
+                intent.getParcelableArrayListExtra<android.net.Uri>(Intent.EXTRA_STREAM).orEmpty()
+            else -> return
+        }
+        uris.firstOrNull()?.let(contactsViewModel::previewChatExport)
+    }
+
     private fun applyWindowSecurityFlag() {
         if (appLockStatus.isLockEnabled) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -605,6 +639,7 @@ class MainActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleSharedChat(intent)
         intent.getStringExtra(EXTRA_OPEN_ROUTE)?.let {
             pendingDeepLinkRoute = it
         }

@@ -6,6 +6,7 @@ import androidx.room.PrimaryKey
 enum class ImportSourceType(val label: String) {
     MANUAL("Manual Entry"),
     CSV("CSV Import"),
+    CHAT_EXPORT("WhatsApp Chat Export"),
     BULK_PASTE("Bulk Paste"),
     CONTACT_PICKER("Device Contact Picker")
 }

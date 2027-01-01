@@ -23,6 +23,9 @@ interface GroupDao {
     @Query("SELECT * FROM discovered_groups WHERE id = :id LIMIT 1")
     suspend fun getById(id: Long): GroupEntity?
 
+    @Query("SELECT COUNT(*) FROM discovered_groups WHERE name = :name COLLATE NOCASE")
+    suspend fun countByName(name: String): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertGroup(group: GroupEntity): Long
 

@@ -90,7 +90,8 @@ fun DiscoveredGroupsScreen(
     onRestoreProcessed: (GroupEntity) -> Unit,
     onToggleConfirmed: (GroupEntity) -> Unit,
     onDeleteGroup: (GroupEntity) -> Unit,
-    onOpenWhatsApp: (WhatsAppTarget) -> Unit
+    onOpenWhatsApp: (WhatsAppTarget) -> Unit,
+    onImportChat: () -> Unit = {}
 ) {
     BackHandler(onBack = onBackClick)
 
@@ -167,6 +168,23 @@ fun DiscoveredGroupsScreen(
                 // Honest Android / WhatsApp limitation banner
                 item {
                     LimitationNoticeCard()
+                }
+
+                item {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Button(
+                            onClick = onImportChat,
+                            modifier = Modifier.fillMaxWidth().testTag("import_chat_button")
+                        ) {
+                            Text("Import contacts from a group chat")
+                        }
+                        Text(
+                            text = "In WhatsApp: open the group, then ⋮ → More → Export chat → " +
+                                "Without media, and choose this app.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
                 // User-directed WhatsApp navigation shortcuts

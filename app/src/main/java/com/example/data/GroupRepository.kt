@@ -40,6 +40,8 @@ class GroupRepository(private val groupDao: GroupDao) {
         )
     }
 
+    suspend fun hasGroup(name: String): Boolean = groupDao.countByName(name.trim()) > 0
+
     suspend fun toggleSelection(group: GroupEntity) {
         groupDao.setGroupSelected(
             id = group.id,

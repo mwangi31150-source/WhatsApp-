@@ -7,6 +7,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.contacts.CsvContactParser
 import com.example.contacts.RawImportedContact
+import com.example.contacts.WhatsAppChatExportParser
+import com.example.data.WhatsAppTarget
 import com.example.data.AppDatabase
 import com.example.data.ContactEntity
 import com.example.data.ContactRepository
@@ -37,6 +39,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** A shared chat export waiting for the user to approve the import. */
+data class ChatImportPreview(
+    val groupName: String,
+    val numbers: List<String>,
+    val namedOnly: Int
+)
 
 enum class ContactFilter(val label: String) {
     ALL("All"),
@@ -192,6 +201,63 @@ class ContactsViewModel(application: Application) : AndroidViewModel(application
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = ContactsUiState()
     )
+
+    private val _chatImport = MutableStateFlow<ChatImportPreview?>(null)
+    val chatImport: StateFlow<ChatImportPreview?> = _chatImport
+
+    /** Reads a shared or picked chat export. Nothing is saved until [confirmChatImport]. */
+    fun previewChatExport(uri: Uri) {
+        val app = getApplication<Application>()
+        // Only other apps' documents: never file:// paths or this app's own private files.
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT || uri.authority == "${app.packageName}.fileprovider") {
+            _messages.tryEmit("That file can't be imported.")
+            return
+        }
+        viewModelScope.launch {
+            val preview = withContext(Dispatchers.IO) {
+                runCatching {
+                    val fileName = queryDisplayName(app.contentResolver, uri).orEmpty()
+                    app.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->
+                        WhatsAppChatExportParser.parse(reader)?.let {
+                            ChatImportPreview(
+                                groupName = WhatsAppChatExportParser.groupNameFromFileName(fileName)
+                                    .ifEmpty { "WhatsApp group" },
+                                numbers = it.numbers,
+                                namedOnly = it.namedOnly
+                            )
+                        }
+                    }
+                }.getOrNull()
+            }
+            if (preview == null) {
+                _messages.tryEmit("Not a WhatsApp chat export. Export the chat without media and try again.")
+            } else {
+                _chatImport.value = preview
+            }
+        }
+    }
+
+    fun dismissChatImport() {
+        _chatImport.value = null
+    }
+
+    fun confirmChatImport() {
+        val preview = _chatImport.value ?: return
+        _chatImport.value = null
+        viewModelScope.launch {
+            if (!groupRepository.hasGroup(preview.groupName)) {
+                groupRepository.addGroup(preview.groupName, WhatsAppTarget.WHATSAPP)
+            }
+            val outcome = contactRepository.importContacts(
+                incoming = preview.numbers.map {
+                    RawImportedContact(name = "", rawPhone = it, sourceGroup = preview.groupName)
+                },
+                sourceType = ImportSourceType.CHAT_EXPORT,
+                fallbackSourceGroup = preview.groupName
+            )
+            _messages.tryEmit(formatOutcomeMessage(outcome.uniqueAdded, outcome.duplicatesRemoved, outcome.invalidCount))
+        }
+    }
 
     fun setFilter(filter: ContactFilter) {
         if (filterFlow.value != filter) {

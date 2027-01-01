@@ -86,11 +86,11 @@
     <string name="usage_dialog_cta">Open Usage Access Settings</string>
 
     <!-- Discovered Groups card & screen -->
-    <string name="groups_title">Discovered Groups</string>
+    <string name="groups_title">My Groups</string>
     <string name="groups_card_subtitle">Manage manually added and confirmed WhatsApp groups locally.</string>
     <string name="groups_open_button">Open Groups</string>
     <string name="groups_limitation_title">Official Android Limitation</string>
-    <string name="groups_limitation_body">Android and WhatsApp do not provide an official API to list all WhatsApp groups or participants automatically. Use the WhatsApp shortcuts below and add groups manually — no names or counts are ever fabricated.</string>
+    <string name="groups_limitation_body">Android and WhatsApp do not let apps list your groups. Import a group by exporting its chat from WhatsApp, or add it by name.</string>
     <string name="groups_add_button">Add Group</string>
     <string name="groups_select_all">Select All</string>
     <string name="groups_deselect_all">Deselect All</string>
@@ -145,7 +145,7 @@
     <string name="modules_section_title">Assistant Modules</string>
     <string name="module_scan_title">Scan Information</string>
     <string name="module_scan_desc">Manual guidance only — no automatic message or participant scraping.</string>
-    <string name="module_groups_title">Discovered Groups</string>
+    <string name="module_groups_title">My Groups</string>
     <string name="module_groups_desc">Add, confirm, select, and persist WhatsApp groups offline.</string>
     <string name="module_review_title">Contact Review</string>
     <string name="module_review_desc">Import, normalize +254 numbers, approve contacts, save to phonebook, or export VCF offline.</string>
@@ -177,7 +177,7 @@
     <string name="overlay_status_paused">Paused • Tap Resume</string>
     <string name="overlay_scan_detail">No automatic screen reading, scraping, or private database access is performed.</string>
     <string name="overlay_review_detail">Future stage placeholder. Contact review will stay local when added.</string>
-    <string name="overlay_groups_action">Discovered Groups</string>
+    <string name="overlay_groups_action">My Groups</string>
     <string name="overlay_start_resume_button">Start / Resume</string>
     <string name="overlay_pause_button">Pause</string>
     <string name="overlay_stop_button">Stop</string>
